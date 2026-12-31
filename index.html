@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>삼국지2 도스 플레이어</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="삼국지2"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#121211"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<style>
+:root{--bg:#121211;--key:#2a2927;--key2:#1d1c1b;--ink:#f1eee6;--dim:#aaa59a;--red:#a8382f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.55 "Noto Serif KR","AppleMyungjo",Batang,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:var(--key);border:0;border-radius:6px;min-height:44px;padding:0 4px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:active{background:#55514b}button:focus-visible,label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#start{max-width:560px;margin:auto;padding:12vh 24px 40px}
+#start h1{font-size:40px;line-height:1.1;margin:0 0 16px}
+#start p{margin:0 0 20px}
+.pick{display:block;position:relative;background:var(--red);border-radius:8px;padding:16px;text-align:center;font-weight:700;font-size:18px;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:pointer}
+#go{width:100%;background:var(--red);font-weight:700;font-size:18px;min-height:60px;margin-bottom:12px}
+.pick.small{background:var(--key);font-size:16px;font-weight:500;padding:11px}
+#mv{margin-top:18px}#mv summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--dim)}#mv p{font-size:14px;color:var(--dim);margin:0 0 12px}#mv button{width:100%}#tx{width:100%;margin:12px 0 6px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--key2);color:var(--ink);border:1px solid #3a3835;border-radius:6px;padding:8px}#mv #ms{margin-top:10px;color:var(--ink)}
+#msg{min-height:1.6em;margin-top:18px;color:var(--dim)}
+</style>
+<main id="start">
+<h1>삼국지2</h1>
+<p id="intro">가지고 있는 게임 ZIP 파일을 골라 주세요. 한 번 고르면 이 기기에 보관되어 다음부터는 바로 시작합니다.</p>
+<button id="go" hidden>게임 시작</button>
+<label class="pick" id="pick"><span id="pickt">게임 ZIP 파일 고르기</span><input type="file" id="file" accept=".zip,application/zip,application/x-zip-compressed"></label>
+<button id="mus0" hidden style="width:100%;margin-top:12px">음악 바꾸기</button>
+<details id="mv"><summary>세이브 옮기기</summary>
+<p>내보내기를 누르면 세이브가 긴 글자로 복사됩니다. 옮겨 갈 곳의 이 칸에 붙여 넣고 가져오기를 누르세요. 메모 앱에 붙여 두면 백업이 됩니다.</p>
+<button id="ex">세이브 내보내기 (복사)</button>
+<textarea id="tx" rows="3" aria-label="옮겨 올 세이브 글자" placeholder="여기에 붙여 넣기" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+<button id="im">세이브 가져오기</button>
+<p id="ms" role="status"></p></details>
+<p id="msg" role="status"></p>
+<p style="font-size:13px;color:var(--dim)">에뮬레이터: <a style="color:inherit" href="https://github.com/caiiiycuk/js-dos">js-dos</a> (DOSBox, GPL-2.0). 게임 파일은 이 페이지에 들어 있지 않습니다.</p>
+</main>
+<style>
+#play{max-width:620px;margin:auto;display:grid;gap:6px;padding:0 6px 10px}
+#scr{position:sticky;top:0;z-index:1;margin:0 -6px;aspect-ratio:4/3;overflow:hidden;background:#000;touch-action:manipulation;cursor:zoom-in}
+#cv{width:100%;height:100%;display:block;transform-origin:0 0}
+#scr.r #cv{transform:scale(1.86) translate(-46.2%,-3%)}#scr.l #cv{transform:scale(2) translate(0,0)}
+#scr.rb #cv{transform:scale(1.86) translate(-46.2%,-46.2%)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+nav button{background:none;color:var(--dim);border-radius:0;border-bottom:2px solid #33312e;min-height:40px;font-size:15px}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--red);font-weight:700}
+.g{display:grid;gap:4px}
+#cmd{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,40px)}
+#cmd button,#abc button{background:var(--key2);min-height:40px;font-size:15px}
+#cmd i{font-style:normal;color:var(--dim);font-size:13px;margin-right:5px}
+#sav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sav p{grid-column:1/-1;margin:4px 2px;font-size:14px;color:var(--dim)}
+#abc{grid-template-columns:repeat(7,minmax(0,1fr))}#abc [data-c]{font-size:19px}.seg{grid-column:1/-1;display:grid;grid-template-columns:2fr 3fr 2.4fr;gap:4px}#abc .seg button{font-size:14px}#abc .seg [aria-pressed=true]{background:#55514b;font-weight:700}
+#pad{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:50px}
+#pad button{font-size:21px;font-weight:700}
+#pad .ent{background:var(--red);font-size:18px}#pad .s{font-size:15px;white-space:nowrap;padding:0}
+#st{font-size:13px;color:var(--dim);text-align:center;min-height:20px}
+@media (orientation:landscape) and (max-height:560px){
+#play{max-width:none;grid-template-columns:auto minmax(230px,1fr);align-items:start;padding:0 6px 0 0}
+#scr{height:100dvh;max-width:62vw;margin:0;grid-row:1/6}
+#pad{grid-auto-rows:42px}#cmd{grid-template-rows:repeat(5,34px)}#cmd button{min-height:34px;font-size:13px}#cmd i{display:none}#pad button{min-height:0}#pad .s{font-size:13px}nav button{min-height:34px}}
+</style>
+<main id="play" hidden>
+<div id="scr" role="img" aria-label="게임 화면. 누르면 확대됩니다"><canvas id="cv" width="640" height="400"></canvas></div>
+<nav id="tabs"><button data-t="cmd" aria-pressed="true">명령</button><button data-t="sav" aria-pressed="false">저장</button><button data-t="abc" aria-pressed="false">글자</button><button id="mus">음악</button><button id="snd" aria-label="소리 끄기">소리 켬</button></nav>
+<section id="cmd" class="g"></section>
+<section id="sav" class="g" hidden></section>
+<section id="abc" class="g" hidden></section>
+<section id="pad" class="g"></section>
+<div id="st" role="status"></div>
+</main>
+<style>
+#mp{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#mp>div{max-width:620px;margin:auto;padding:0 14px 40px}
+#mp header{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:10px 0;z-index:1}
+#mp h2{font-size:24px;margin:0}#mp header button{padding:0 18px;background:var(--red);font-weight:700}
+#mp p{font-size:14px;color:var(--dim);margin:6px 0 12px}#mp #mm{position:sticky;bottom:0;order:9;background:var(--bg);color:var(--ink);margin:0;padding:8px 0}#mm:empty{display:none}
+#mp label.vol{display:flex;align-items:center;gap:12px;font-size:15px;min-height:44px}#vol{flex:1;accent-color:var(--red);height:30px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #2c2a28}
+.row b{font-size:17px}.row b small{display:block;font-size:12px;font-weight:500;color:var(--dim);line-height:1.3}
+.row.now b{color:#ff8d80}
+.row select{font:inherit;font-size:16px;color:var(--ink);background:var(--key);border:0;border-radius:6px;min-height:44px;width:100%;padding:0 8px}
+.row .o{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:6px}.row{grid-template-columns:64px minmax(0,1fr)}.row .o{grid-column:2}
+.row .o button{font-size:14px;min-height:40px;background:var(--key2)}.row .o button[aria-pressed=true]{background:var(--red)}
+.row button:disabled{opacity:.4}
+</style>
+<section id="mp" hidden role="dialog" aria-modal="true" aria-label="음악 바꾸기"><div>
+<header><h2>음악 바꾸기</h2><button id="mx">닫기</button></header>
+<p>mp3를 한꺼번에 고른 뒤, 원곡을 들어 보며 곡마다 짝을 지어 주세요. 짝이 없는 곡은 원래 음악이 나옵니다. 음악 파일은 이 기기에만 보관됩니다.</p>
+<label class="pick small"><span id="mt">mp3 고르기 (여러 개 가능)</span><input type="file" id="mf" accept="audio/*,.mp3,.m4a" multiple></label>
+<label class="vol"><input type="checkbox" id="use" checked style="width:22px;height:22px;accent-color:var(--red)">바꾼 음악 쓰기 (끄면 전부 원래 음악)</label>
+<label class="vol">음악 크기<input type="range" id="vol" min="0" max="100" value="70"></label>
+<div id="rows"></div>
+<p id="mm" role="status"></p>
+</div></section>
+<script src="emulators.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),wait=t=>new Promise(r=>setTimeout(r,t));
+const CMD=['휴식','이동','수송','전쟁','군사','인사','외교','첩보','보기','개간','치수','포상','시여','상인','징세','지도','위임','추방','조언','기타'];
+const ENTER=257,BACK=259,ESC=256;
+const CONF=`[dosbox]
+machine=svga_s3
+memsize=4
+[cpu]
+core=auto
+cycles=8000
+[mixer]
+rate=44100
+[sblaster]
+sbtype=sb16
+[autoexec]
+@echo off
+mount a . -t floppy
+mount b . -t floppy
+a:
+fmdrv
+:again
+rtk2
+goto again
+`;
+let ci,game,names,muted=false,running=false;
+/* 게임 쪽 일꾼(Worker)이 알려 주는 곡 번호를 먼저 받는다 */
+const Base=window.Worker;let made=null;
+window.Worker=class extends Base{constructor(u){super(u);made=this;this.addEventListener('message',e=>{if(e.data&&'rtkSong'in e.data){e.stopImmediatePropagation();this.onsong?.(e.data.rtkSong)}})}};
+
+/* 기기 보관함: 게임 파일과 세이브 */
+let idbP;
+const idb=()=>idbP??=new Promise((ok,no)=>{const r=indexedDB.open('rtk2',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kv=async(mode,f)=>{const d=await idb();return new Promise((ok,no)=>{const r=f(d.transaction('kv',mode).objectStore('kv'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
+const del=k=>kv('readwrite',s=>s.delete(k)).catch(()=>{});
+const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),put=(k,v)=>kv('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
+
+/* 계정 보관함: 세이브만, 본인만 볼 수 있는 자리에 */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let cloud=null;
+const cloudP=(async()=>{try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await user?.id();if(db&&id)cloud=db.collection('data/users/'+id)}catch{}return cloud})();
+const OKNAME=/^[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?$/;
+async function loadSaves(){
+  const m=(await get('saves'))||{};
+  try{await Promise.race([cloudP,wait(6000)]);
+    if(cloud){const q=await Promise.race([cloud.get(),wait(6000)]);
+      for(const d of q?.docs||[]){const v=d.data();if(OKNAME.test(v.name)&&(!m[v.name]||m[v.name].t<v.t))m[v.name]={t:v.t,data:un64(v.data)}}}}catch{}
+  return m}
+let saves={},scanning=false;
+async function scan(){
+  if(!running)return;while(scanning)await wait(100);scanning=true;
+  try{const tree=await ci.fsTree();
+    for(const n of tree.nodes||[]){
+      if(n.nodes||!n.size||n.size>300000||names.has(n.name)||!OKNAME.test(n.name))continue;
+      const data=new Uint8Array(await ci.fsReadFile(n.name)),old=saves[n.name]?.data;
+      if(old&&old.length===data.length&&old.every((v,i)=>v===data[i]))continue;
+      saves[n.name]={t:Date.now(),data};
+      const a=await put('saves',saves);let b=false;
+      try{if(cloud){await cloud.doc(n.name).set({name:n.name,t:saves[n.name].t,data:b64(data)});b=true}}catch{}
+      say(n.name+(b?' 저장됨 · 계정에도 보관':a?' 저장됨 · 이 기기에만 보관':' 보관 실패 · 창을 닫으면 사라집니다'));drawSaves()}
+  }catch{}scanning=false}
+
+/* ZIP 풀기 */
+async function unzip(buf){
+  const u=new Uint8Array(buf),v=new DataView(buf);let e=u.length-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('ZIP 파일이 아닙니다.');
+  let p=v.getUint32(e+16,true);const out=[];
+  for(let n=v.getUint16(e+10,true);n--;){
+    const how=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),o=v.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    const base=name.split('/').pop().toUpperCase();
+    if(!base||name.startsWith('__MACOSX')||!OKNAME.test(base)||us>5e6)continue;
+    const s=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true),raw=u.slice(s,s+cs);
+    const contents=how?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):raw;
+    out.push({path:base,contents})}
+  for(const need of['RTK2.COM','MAIN.EXE','SCENARIO.DAT'])if(!out.some(f=>f.path===need))throw Error('이 ZIP에는 삼국지2 파일('+need+')이 없습니다.');
+  return out}
+
+/* 소리 */
+let ac,next=0,bin=new Float32Array(2048),fill=0;
+const wake=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};
+function sound(s,rate){
+  if(muted||!ac||ac.state!=='running'){fill=0;return}
+  /* 작은 조각을 모아 한 번에 내보내 소리 노드 수를 줄인다 */
+  for(let i=0;i<s.length;){const n=Math.min(s.length-i,bin.length-fill);bin.set(s.subarray(i,i+n),fill);i+=n;fill+=n;if(fill===bin.length){fill=0;emit(bin,rate)}}}
+function emit(s,rate){
+  if(next<ac.currentTime+.01)next=ac.currentTime+.08;
+  if(next>ac.currentTime+.4)return;
+  if(s.every(v=>v===0)){next+=s.length/(rate||44100);return}
+  const b=ac.createBuffer(1,s.length,rate||44100);b.getChannelData(0).set(s);
+  const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.onended=()=>{n.onended=null;n.disconnect()};
+  n.start(next);next+=b.duration}
+
+const audio=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();wake()}catch{}};
+
+/* 음악 바꾸기: 곡 번호(1-21)마다 mp3 하나 */
+const SONGS=21,BANK=[2753,3178,3292,3464,3578],WHERE={1:'오프닝',2:'첫 메뉴'};
+let on=true,map={},pool=[],vol=70,gameWorker=null,song=0,playing=0,try_=null,demo=null,demoSong=0,stopT;
+/* mp3도 게임 소리와 같은 AudioContext로 낸다. 아이폰에서 <audio>가 조용히 막히는 일을 피한다 */
+let gain,src=null,cache=[];
+const tell=t=>{if($('mp').hidden)say(t);else $('mm').textContent=t};
+const level=()=>muted?0:vol/100;
+const setVol=(to,t=.05)=>{if(gain){gain.gain.cancelScheduledValues(ac.currentTime);gain.gain.setTargetAtTime(to,ac.currentTime,t)}};
+function unlock(){if(!ac)return;wake();if(!gain){gain=ac.createGain();gain.gain.value=level();gain.connect(ac.destination)}}
+const haltMp3=()=>{clearTimeout(stopT);playing=0;const n=src;src=null;if(n){n.onended=null;try{n.stop()}catch{}n.disconnect()}};
+async function load(name){
+  const hit=cache.find(c=>c.name===name);if(hit)return hit.buf;
+  const f=await get('mp3:'+name);if(!f)throw Error('보관된 파일을 읽지 못했습니다. mp3를 다시 골라 주세요');
+  let raw;try{raw=f instanceof ArrayBuffer?f:await f.arrayBuffer()}catch{throw Error('보관된 파일을 읽지 못했습니다. mp3를 다시 골라 주세요')}
+  cache=[];
+  const oc=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,44100);
+  let buf;try{buf=await new Promise((ok,no)=>{const r=oc.decodeAudioData(raw.slice(0),ok,no);r?.then?.(ok,no)})}catch{throw Error('이 파일 형식을 읽지 못했습니다')}
+  cache.unshift({name,buf});return buf}
+let turn=0;
+async function playMp3(n,name){
+  const my=++turn;clearTimeout(stopT);
+  if(playing===n&&src){src.loop=true;setVol(level());return}
+  if(playing){setVol(0,.08);await wait(250);if(my!==turn)return}
+  haltMp3();
+  try{
+    const buf=await load(name);if(my!==turn)return;
+    haltMp3();unlock();
+    const b=ac.createBufferSource();b.buffer=buf;b.loop=true;b.connect(gain);b.onended=()=>{if(src===b)haltMp3()};
+    setVol(level());b.start();src=b;playing=n;
+    if(!$('mp').hidden)$('mm').textContent=ac.state==='running'?'재생 중 · '+Math.floor(buf.duration/60)+'분 '+Math.round(buf.duration%60)+'초':'소리가 아직 열리지 않았습니다. 한 번 더 눌러 주세요.';
+  }catch(e){if(my===turn){haltMp3();try_=null;press();tell(e.message+' ('+name+')')}}}
+function onSong(n){song=n;mark();if(!$('mp').hidden)return;follow()}
+function follow(){
+  if(on&&song&&map[song]){playMp3(song,map[song]);return}
+  turn++;if(!playing)return;
+  if(song){haltMp3();return}
+  /* 원곡이 먼저 끝나면 연주를 20초까지 더 들려주고 줄인다 */
+  if(src)src.loop=false;clearTimeout(stopT);stopT=setTimeout(()=>{setVol(0,.8);stopT=setTimeout(haltMp3,2500)},20000)}
+const sendMute=()=>gameWorker?.postMessage({rtkMute:on?Object.keys(map).map(Number):[]});
+const keep=()=>put('music',{map,vol,on});
+const mark=()=>{for(const r of $('rows').children)r.classList.toggle('now',+r.dataset.n===song)};
+const press=()=>{for(const b of $('rows').querySelectorAll('.o button')){const n=+b.dataset.n;b.setAttribute('aria-pressed',b.dataset.k==='o'?demoSong===n:try_===n)}};
+function rows(){
+  const box=$('rows');box.textContent='';
+  for(let n=1;n<=SONGS;n++){
+    const r=document.createElement('div');r.className='row';r.dataset.n=n;
+    const b=document.createElement('b');b.textContent=n+'번';if(WHERE[n]){const s=document.createElement('small');s.textContent=WHERE[n];b.append(s)}
+    const s=document.createElement('select');s.id='m'+n;s.setAttribute('aria-label',n+'번 곡에 쓸 파일');
+    s.add(new Option('원래 음악',''));for(const f of pool)s.add(new Option(f,f));s.value=map[n]||'';
+    const o=document.createElement('div');o.className='o';
+    const A=btn(o,['원곡 듣기'],()=>hear(n)),B=btn(o,['mp3 듣기'],()=>test(n));A.dataset.n=B.dataset.n=n;A.dataset.k='o';B.dataset.k='m';B.disabled=!map[n];
+    s.onchange=()=>{if(s.value)map[n]=s.value;else delete map[n];B.disabled=!map[n];if(try_===n)quiet();keep();sendMute()};
+    r.append(b,s,o);box.append(r)}
+  mark();press()}
+function quiet(){$('mm').textContent='';try_=null;turn++;haltMp3();if(demoSong){demoSong=0;demo?.sendKeyEvent(48,true);setTimeout(()=>demo?.sendKeyEvent(48,false),60)}press()}
+function test(n){audio();unlock();const same=try_===n;quiet();if(same)return;try_=n;press();$('mm').textContent='mp3를 불러오는 중입니다.';playMp3(100+n,map[n])}
+/* 원곡 듣기: 게임 속 곡 묶음과 드라이버만 따로 돌리는 작은 도스 프로그램 */
+let demoP;
+const startDemo=()=>demoP??=(async()=>{
+  const files=await unzip(game),m=files.find(f=>f.path==='MAIN.EXE').contents,sig=new Uint8Array(new Uint16Array(BANK).buffer);
+  let p=-1;for(let i=0;i<m.length-9000&&p<0;i++)if(sig.every((v,j)=>m[i+j]===v))p=i;
+  if(p<0)throw Error('이 게임 파일에서는 원곡을 찾지 못했습니다.');
+  /* mov ah,0; mov dx,bank; int 66h; L: mov ah,0; int 16h; sub al,60h; jbe stop; mov ah,1; int 66h; jmp L; stop: mov ax,200h; int 66h; jmp L */
+  const code=[0xb4,0,0xba,0x20,1,0xcd,0x66, 0xb4,0,0xcd,0x16,0x2c,0x60,0x76,6,0xb4,1,0xcd,0x66,0xeb,0xf2, 0xb8,0,2,0xcd,0x66,0xeb,0xeb];
+  const com=new Uint8Array(32+9000);com.set(code);com.set(m.subarray(p,p+9000),32);
+  demo=await emulators.dosboxWorker([{dosboxConf:CONF.split('mount a')[0]+'mount c .\nc:\nfmdrv\nhear\n',jsdosConf:{version:'8'}},files.find(f=>f.path==='FMDRV.COM'),{path:'HEAR.COM',contents:com}]);
+  demo.events().onSoundPush(s=>{if(demoSong)sound(s,demo.soundFrequency())});await wait(1800)})().catch(e=>{demoP=null;throw e});
+async function hear(n){
+  audio();unlock();const same=demoSong===n;quiet();if(same)return;
+  try{if(!demo)$('mm').textContent='원곡을 준비하는 중입니다.';await startDemo();$('mm').textContent='';
+    demoSong=n;press();demo.sendKeyEvent(64+n,true);await wait(70);demo.sendKeyEvent(64+n,false)}catch(e){$('mm').textContent=e.message}}
+function openMusic(){audio();unlock();haltMp3();if(running)ci.pause();rows();$('mp').hidden=false;$('mx').focus()}
+$('mx').onclick=()=>{quiet();$('mp').hidden=true;if(!on||!map[song])cache=[];const d=demo;demo=null;demoP=null;d?.exit().catch(()=>{});if(running){ci.resume();follow()}};
+$('mus').onclick=$('mus0').onclick=openMusic;
+$('vol').oninput=e=>{vol=+e.target.value;setVol(level());keep()};
+$('mf').onchange=async e=>{
+  const fs=[...e.target.files];let ok=0;
+  for(const f of fs){$('mm').textContent='보관하는 중: '+f.name;if(await put('mp3:'+f.name,await f.arrayBuffer())){ok++;cache=cache.filter(c=>c.name!==f.name);if(!pool.includes(f.name))pool.push(f.name)}}
+  pool.sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));await put('pool',pool);e.target.value='';
+  /* 이름에 '오프닝'이 든 파일은 1번에 저절로 짝짓는다 */
+  const op=!map[1]&&fs.find(f=>pool.includes(f.name)&&/오프닝|オープニング|opening/i.test(f.name.normalize('NFC')));
+  if(op){map[1]=op.name;keep();sendMute()}
+  rows();
+  $('mm').textContent=ok===fs.length?ok+'개를 보관했습니다. '+(op?'오프닝(1번)에 바로 연결했습니다.':'아래에서 짝을 지어 주세요.'):fs.length+'개 중 '+ok+'개만 보관했습니다. 기기 저장 공간을 확인해 주세요.'};
+const musicP=Promise.all([get('music'),get('pool')]).then(([m,p])=>{if(m){map=m.map||{};vol=m.vol??70;on=m.on!==false}pool=p||[];$('vol').value=vol;$('use').checked=on});
+$('use').onchange=e=>{on=e.target.checked;keep();sendMute()};
+
+/* 글쇠: 한 번에 하나씩 차례로 */
+let q=Promise.resolve();
+const key=k=>q=q.then(async()=>{if(!ci)return;ci.sendKeyEvent(k,true);await wait(70);ci.sendKeyEvent(k,false);await wait(70)});
+const SHIFT=340;
+const letter=(c,up)=>{if(!up)return key(c.toUpperCase().charCodeAt(0));
+  return q=q.then(async()=>{if(!ci)return;const k=c.toUpperCase().charCodeAt(0);ci.sendKeyEvent(SHIFT,true);await wait(50);ci.sendKeyEvent(k,true);await wait(70);ci.sendKeyEvent(k,false);await wait(50);ci.sendKeyEvent(SHIFT,false);await wait(50)})};
+const pause=t=>q=q.then(()=>wait(t));
+const type=s=>{for(const c of s)key(c.toUpperCase().charCodeAt(0))};
+const order=s=>{type(s);key(ENTER)};
+let stT;function say(t){$('st').textContent=t;clearTimeout(stT);stT=setTimeout(()=>$('st').textContent='',6000)}
+
+async function boot(){
+  $('go').disabled=true;$('msg').textContent='게임을 준비하는 중입니다.';
+  audio();unlock();
+  try{
+    const files=await unzip(game);names=new Set(files.map(f=>f.path));
+    saves=await loadSaves();await musicP;
+    emulators.pathPrefix='';
+    ci=await emulators.dosboxWorker([{dosboxConf:CONF,jsdosConf:{version:'8'}},...files,...Object.entries(saves).filter(([n])=>!names.has(n)).map(([path,s])=>({path,contents:s.data}))]);
+    gameWorker=made;gameWorker.onsong=onSong;sendMute();
+    const cv=$('cv'),x=cv.getContext('2d');let im;
+    const size=(w,h)=>{if(w&&h){cv.width=w;cv.height=h;im=x.createImageData(w,h)}};
+    const ev=ci.events();ev.onFrameSize(size);size(ci.width(),ci.height());
+    ev.onFrame((rgb,rgba)=>{if(!im)return;const d=im.data;
+      if(rgb)for(let i=0,j=0;i<d.length;i+=4){d[i]=rgb[j++];d[i+1]=rgb[j++];d[i+2]=rgb[j++];d[i+3]=255}
+      else if(rgba){d.set(rgba);for(let i=3;i<d.length;i+=4)d[i]=255}
+      x.putImageData(im,0,0)});
+    ev.onSoundPush(s=>sound(s,ci.soundFrequency()));
+    $('start').hidden=true;$('play').hidden=false;running=true;drawSaves();setInterval(scan,6000);
+    say('확인을 누르면 오프닝을 넘깁니다');
+  }catch(e){$('msg').textContent='시작하지 못했습니다: '+(e?.message||e);$('go').disabled=false}
+}
+
+/* 단추 */
+const btn=(p,h,f,c)=>{const b=document.createElement('button');if(c)b.className=c;b.append(...h);b.onclick=f;p.append(b);return b};
+CMD.forEach((t,i)=>{const n=document.createElement('i');n.textContent=i;btn($('cmd'),[n,t],()=>order(''+i))});
+/* 대소문자: 0 소문자, 1 한 글자만 대문자, 2 모두 대문자 */
+let caps=0;const seg=document.createElement('div');seg.className='seg';$('abc').append(seg);
+const setCaps=n=>{caps=n;[...seg.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));for(const b of $('abc').querySelectorAll('[data-c]'))b.textContent=n?b.dataset.c.toUpperCase():b.dataset.c};
+['소문자','한 글자만 대문자','모두 대문자'].forEach((t,i)=>btn(seg,[t],()=>setCaps(i)));
+for(const c of'abcdefghijklmnopqrstuvwxyz')btn($('abc'),[c],()=>{letter(c,caps>0);if(caps===1)setCaps(0)}).dataset.c=c;
+btn($('abc'),['.'],()=>type('.'));setCaps(0);
+btn($('abc'),['칸'],()=>key(32)).setAttribute('aria-label','띄어쓰기');
+[['1'],['2'],['3'],['⌫',()=>key(BACK)],['예 Y',()=>type('Y'),'s'],['4'],['5'],['6'],['0'],['아니오 N',()=>type('N'),'s'],['7'],['8'],['9'],['Esc',()=>key(ESC),'s'],['확인',()=>key(ENTER),'ent']].forEach(([t,f,c])=>btn($('pad'),[t],f||(()=>type(t)),c));
+let saving=false;
+async function saveTo(i){
+  if(saving||!ci)return;saving=true;const name='SAVE'+i,was=saves[name]?.t;
+  say(i+'번에 저장하는 중입니다');
+  try{
+    /* 같은 이름의 파일이 있으면 게임이 Replace existing file (Y/N)? 하고 묻는다 */
+    const there=(await ci.fsTree()).nodes.some(n=>n.name.toUpperCase()===name);
+    order('19');pause(1000);order('5');pause(1000);order(name);pause(1500);
+    if(there){type('Y');pause(1800)}
+    key(ENTER);pause(800);await q;await scan();
+    if(saves[name]?.t===was)say(was?'지난 저장과 내용이 같습니다. 그 사이에 진행하셨다면 다시 저장해 주세요':'저장되지 않았습니다. 명령을 묻는 화면에서 다시 눌러 주세요')
+  }catch{say('저장하지 못했습니다. 다시 눌러 주세요')}
+  saving=false}
+function drawSaves(){
+  const s=$('sav');s.textContent='';
+  const note=t=>{const p=document.createElement('p');p.textContent=t;s.append(p)};
+  note('저장: 명령을 묻는 화면(0-19)에서 누르세요.');
+  for(const i of[1,2,3])btn(s,[i+(saves['SAVE'+i]?'번에 덮어쓰기':'번에 저장')],()=>saveTo(i)).style.fontSize='15px';
+  note('불러오기: 게임 첫 메뉴(1-3)에서 누르세요.');
+  for(const i of[1,2,3]){const v=saves['SAVE'+i],b=btn(s,[v?i+'번 · '+new Date(v.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):i+'번 비어 있음'],()=>{order('2');pause(1200);order('SAVE'+i)});b.disabled=!v;b.style.fontSize='13px';if(!v)b.style.opacity=.45}
+}
+/* 탭 */
+$('tabs').onclick=e=>{const t=e.target.dataset?.t;if(!t)return;for(const b of $('tabs').querySelectorAll('[data-t]')){b.setAttribute('aria-pressed',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}};
+$('snd').onclick=()=>{muted=!muted;setVol(level());$('snd').textContent=muted?'소리 끔':'소리 켬';$('snd').setAttribute('aria-label',muted?'소리 켜기':'소리 끄기')};
+/* 화면을 누르면 누른 쪽을 확대, 다시 누르면 전체 */
+$('scr').onclick=e=>{const s=$('scr'),r=s.getBoundingClientRect();s.className=s.className?'':(e.clientX-r.left)/r.width<.46?'l':(e.clientY-r.top)/r.height<.5?'r':'rb'};
+addEventListener('pointerdown',wake,true);
+document.addEventListener('visibilitychange',()=>{if(!ci)return;if(document.hidden){scan();ci.pause();ac?.suspend().catch(()=>{})}else{wake();if($('mp').hidden)ci.resume()}});
+const PK={Enter:ENTER,Escape:ESC,Backspace:BACK,' ':32,ArrowRight:262,ArrowLeft:263,ArrowDown:264,ArrowUp:265};
+addEventListener('keydown',e=>{if(!running||!$('mp').hidden||e.metaKey||e.ctrlKey||e.repeat)return;const k=PK[e.key]||(/^[a-z0-9.]$/i.test(e.key)?e.key.toUpperCase().charCodeAt(0):/^Key[A-Z]$/.test(e.code)?e.code.charCodeAt(3):0);if(k){e.preventDefault();if(k>=65&&k<=90)letter(String.fromCharCode(k),/^[A-Z]$/.test(e.key));else key(k)}});
+
+/* 세이브 옮기기: 압축한 글자로 복사하고 붙여 넣는다 */
+const squeeze=async(u,C)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
+let pack='';
+async function prepare(){
+  $('ms').textContent='세이브를 확인하는 중입니다.';pack='';const m=await loadSaves(),k=Object.keys(m);
+  if(!k.length){$('ms').textContent='이 기기에는 아직 세이브가 없습니다.';return}
+  const j=JSON.stringify(k.map(name=>({name,t:m[name].t,data:b64(m[name].data)})));
+  pack='RTK2:'+b64(await squeeze(new TextEncoder().encode(j),CompressionStream));$('ms').textContent='내보낼 세이브: '+k.join(', ')}
+$('mv').ontoggle=()=>{if($('mv').open)prepare().catch(e=>$('ms').textContent='세이브를 읽지 못했습니다: '+e.message)};
+$('ex').onclick=()=>{
+  if(!pack){$('ms').textContent='내보낼 세이브가 없습니다.';return}
+  const manual=()=>{$('tx').value=pack;$('tx').select();$('ms').textContent='자동 복사가 막혔습니다. 위 칸의 글자를 전부 복사해 주세요.'};
+  try{navigator.clipboard.writeText(pack).then(()=>$('ms').textContent='복사했습니다. 옮겨 갈 곳에 붙여 넣으세요.',manual)}catch{manual()}};
+$('im').onclick=async()=>{
+  try{const t=$('tx').value.replace(/\s+/g,'');if(!t.startsWith('RTK2:'))throw 0;
+    const list=JSON.parse(new TextDecoder().decode(await squeeze(un64(t.slice(5)),DecompressionStream))),m=await loadSaves(),done=[],kept=[];
+    for(const v of list){if(!OKNAME.test(v.name)||!(v.t>0))continue;if(m[v.name]?.t>v.t){kept.push(v.name);continue}m[v.name]={t:v.t,data:un64(v.data)};done.push(v.name)}
+    if(!await put('saves',m)){$('ms').textContent='이 브라우저에 보관하지 못했습니다.';return}
+    $('tx').value='';await prepare();
+    $('ms').textContent=(done.length?'가져왔습니다: '+done.join(', ')+'. 게임 첫 메뉴의 저장 탭에서 불러오세요.':'가져온 세이브가 없습니다.')+(kept.length?' 이 기기의 것이 더 새것이라 그대로 둔 세이브: '+kept.join(', '):'')
+  }catch{$('ms').textContent='세이브 글자가 아니거나 일부가 빠졌습니다. 처음부터 끝까지 복사했는지 확인해 주세요.'}};
+
+const ready=()=>{$('go').hidden=false;$('mus0').hidden=false;$('intro').textContent='게임 파일이 이 기기에 보관되어 있습니다.';$('pick').classList.add('small');$('pickt').textContent='다른 ZIP 파일로 바꾸기'};
+$('go').onclick=boot;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('msg').textContent='파일을 읽는 중입니다.';
+  try{const b=await f.arrayBuffer();await unzip(b);game=b;const ok=await put('zip',b);ready();$('msg').textContent=ok?'준비됐습니다. 게임 시작을 누르세요.':'준비됐습니다. 이 브라우저에는 보관할 수 없어 다음에 다시 골라야 합니다.'}
+  catch(x){$('msg').textContent=x.message}};
+get('zip').then(z=>{if(z&&!game){game=z;ready()}});
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script></body></html>

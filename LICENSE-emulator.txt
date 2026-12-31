@@ -1,0 +1,3 @@
+emulators.js, wdosbox.*, wlibzip.* : js-dos emulators (DOSBox), GPL-2.0
+Source: https://github.com/caiiiycuk/js-dos
+wdosbox.js has a small addition at the top (song number bridge) by this page.
