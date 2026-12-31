@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>삼국지2 도스 플레이어</title>
+<script>window.STANDALONE=true</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="삼국지2"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -24,7 +25,7 @@ button:active{background:#55514b}button:focus-visible,label:focus-within{outline
 .pick input{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:pointer}
 #go{width:100%;background:var(--red);font-weight:700;font-size:18px;min-height:60px;margin-bottom:12px}
 .pick.small{background:var(--key);font-size:16px;font-weight:500;padding:11px}
-#mv{margin-top:18px}#mv summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--dim)}#mv p{font-size:14px;color:var(--dim);margin:0 0 12px}#mv button{width:100%}#tx{width:100%;margin:12px 0 6px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--key2);color:var(--ink);border:1px solid #3a3835;border-radius:6px;padding:8px}#mv #ms{margin-top:10px;color:var(--ink)}
+#sy{margin-top:18px}#mv{margin-top:4px}#sb{color:var(--ink)}#sy label{display:block;font-size:14px;margin-top:8px}#sy input{width:100%;min-height:46px;margin:4px 0;padding:0 10px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--key2);color:var(--ink);border:1px solid #3a3835;border-radius:6px}#sy button{width:100%;margin-top:8px}#sy #ss{color:var(--ink);margin-top:10px}#mv summary,#sy summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--dim)}#mv p,#sy p{font-size:14px;color:var(--dim);margin:0 0 12px}#mv button{width:100%}#tx{width:100%;margin:12px 0 6px;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--key2);color:var(--ink);border:1px solid #3a3835;border-radius:6px;padding:8px}#mv #ms{margin-top:10px;color:var(--ink)}
 #msg{min-height:1.6em;margin-top:18px;color:var(--dim)}
 </style>
 <main id="start">
@@ -33,6 +34,12 @@ button:active{background:#55514b}button:focus-visible,label:focus-within{outline
 <button id="go" hidden>게임 시작</button>
 <label class="pick" id="pick"><span id="pickt">게임 ZIP 파일 고르기</span><input type="file" id="file" accept=".zip,application/zip,application/x-zip-compressed"></label>
 <button id="mus0" hidden style="width:100%;margin-top:12px">음악 바꾸기</button>
+<details id="sy" hidden><summary>기기 간 세이브 동기화 <span id="sb"></span></summary>
+<p>비공개 GitHub 저장소를 통해 맥과 아이폰이 세이브를 나눠 씁니다. 기기마다 한 번만 연결하면 됩니다. 토큰은 이 기기에만 보관됩니다.</p>
+<label for="sr">세이브 저장소</label><input id="sr" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디/rtk2-saves">
+<label for="sk">토큰</label><input id="sk" type="password" autocomplete="off" placeholder="github_pat_...">
+<button id="sc">연결하기</button><button id="sx" hidden>이 기기의 연결 끊기</button>
+<p id="ss" role="status"></p></details>
 <details id="mv"><summary>세이브 옮기기</summary>
 <p>내보내기를 누르면 세이브가 긴 글자로 복사됩니다. 옮겨 갈 곳의 이 칸에 붙여 넣고 가져오기를 누르세요. 메모 앱에 붙여 두면 백업이 됩니다.</p>
 <button id="ex">세이브 내보내기 (복사)</button>
@@ -50,7 +57,7 @@ button:active{background:#55514b}button:focus-visible,label:focus-within{outline
 #scr.r #cv{transform:scale(1.86) translate(-46.2%,-3%)}#scr.l #cv{transform:scale(2) translate(0,0)}
 #scr.rb #cv{transform:scale(1.86) translate(-46.2%,-46.2%)}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-nav button{background:none;color:var(--dim);border-radius:0;border-bottom:2px solid #33312e;min-height:40px;font-size:15px}
+nav button{white-space:nowrap;padding:0;background:none;color:var(--dim);border-radius:0;border-bottom:2px solid #33312e;min-height:40px;font-size:15px}
 nav button[aria-pressed=true]{color:var(--ink);border-color:var(--red);font-weight:700}
 .g{display:grid;gap:4px}
 #cmd{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,40px)}
@@ -66,7 +73,7 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--red);font-weig
 @media (orientation:landscape) and (max-height:560px){
 #play{max-width:none;grid-template-columns:auto minmax(230px,1fr);align-items:start;padding:0 6px 0 0}
 #scr{height:100dvh;max-width:62vw;margin:0;grid-row:1/6}
-#pad{grid-auto-rows:42px}#cmd{grid-template-rows:repeat(5,34px)}#cmd button{min-height:34px;font-size:13px}#cmd i{display:none}#pad button{min-height:0}#pad .s{font-size:13px}nav button{min-height:34px}}
+#pad{grid-auto-rows:42px}#cmd{grid-template-rows:repeat(5,34px)}#cmd button{min-height:34px;font-size:13px}#cmd i{display:none}#pad button{min-height:0}#pad .s{font-size:12px;letter-spacing:-.4px}nav button{min-height:34px;font-size:13px}#sav{gap:3px}#sav p{font-size:12px;margin:1px 2px}#sav button{font-size:12px!important;padding:0 2px}}
 </style>
 <main id="play" hidden>
 <div id="scr" role="img" aria-label="게임 화면. 누르면 확대됩니다"><canvas id="cv" width="640" height="400"></canvas></div>
@@ -142,16 +149,51 @@ const get=k=>kv('readonly',s=>s.get(k)).catch(()=>null),put=(k,v)=>kv('readwrite
 /* 계정 보관함: 세이브만, 본인만 볼 수 있는 자리에 */
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let cloud=null;
-const cloudP=(async()=>{try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await user?.id();if(db&&id)cloud=db.collection('data/users/'+id)}catch{}return cloud})();
+let cloud=null,cloudName='계정';
+/* 비공개 GitHub 저장소를 세이브 보관함으로 쓴다: saves/SAVE1.json 처럼 파일 하나에 세이브 하나 */
+function github({repo,token}){
+  const api=async(path,opt={})=>{
+    const x=await fetch('https://api.github.com/repos/'+repo+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token}});
+    if(x.ok)return x.json();const e=Error('GitHub '+x.status);e.status=x.status;throw e};
+  const shas={},seen={};
+  const list=async()=>{try{return await api('/contents/saves')}catch(e){if(e.status===404)return[];throw e}};
+  const write=async(name,text,again)=>{
+    try{const d=await api('/contents/saves/'+name+'.json',{method:'PUT',body:JSON.stringify({message:name+' 저장',content:btoa(text),...(shas[name]?{sha:shas[name]}:{})})});shas[name]=d.content.sha}
+    catch(e){if(again||(e.status!==409&&e.status!==422))throw e;for(const f of await list())shas[f.name.replace(/\.json$/,'')]=f.sha;return write(name,text,true)}};
+  return{gh:true,api,
+    async get(){const docs=[];
+      for(const f of await list()){const name=f.name.replace(/\.json$/,'');shas[name]=f.sha;if(name==='link'||!OKNAME.test(name))continue;
+        if(seen[name]?.sha!==f.sha){const d=await api('/contents/saves/'+f.name);seen[name]={sha:d.sha,v:JSON.parse(atob(d.content.replace(/\s/g,'')))}}
+        docs.push({data:()=>seen[name].v})}
+      return{docs}},
+    doc:name=>({set:async v=>{await write(name,JSON.stringify(v));seen[name]={sha:shas[name],v}}}),
+    test:()=>write('link',JSON.stringify({t:Date.now()}))}}
+const cloudP=(async()=>{try{
+  if(window.STANDALONE){const c=await get('sync');if(c){cloud=github(c);cloudName='GitHub'}return cloud}
+  const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=await user?.id();if(db&&id)cloud=db.collection('data/users/'+id)}catch{}return cloud})();
 const OKNAME=/^[A-Z0-9_]{1,8}(\.[A-Z0-9_]{1,3})?$/;
+const limit=(p,t)=>Promise.race([p,wait(t).then(()=>{throw Error('늦음')})]);
+let cloudErr='';
+/* 서로의 최신 세이브를 맞춘다: 받을 것은 m에 넣고, 이쪽이 더 새것이면 올린다. 받은 이름을 돌려준다 */
+async function exchange(m){
+  const got=[];cloudErr='';
+  try{await Promise.race([cloudP,wait(6000)]);if(!cloud)return got;
+    const q=await limit(cloud.get(),10000),far={};
+    for(const d of q?.docs||[]){const v=d.data();if(!OKNAME.test(v.name)||!(v.t>0))continue;far[v.name]=v.t;if(!m[v.name]||m[v.name].t<v.t){m[v.name]={t:v.t,data:un64(v.data)};got.push(v.name)}}
+    if(cloud.gh)for(const n of Object.keys(m))if(!(far[n]>=m[n].t))await limit(cloud.doc(n).set({name:n,t:m[n].t,data:b64(m[n].data)}),10000);
+  }catch(e){cloudErr=e.status===401?'토큰이 틀렸거나 기한이 지났습니다':e.status===403?'토큰에 쓰기 권한이 없습니다':e.status===404?'저장소를 찾을 수 없습니다':'인터넷 연결을 확인해 주세요'}
+  return got}
 async function loadSaves(){
-  const m=(await get('saves'))||{};
-  try{await Promise.race([cloudP,wait(6000)]);
-    if(cloud){const q=await Promise.race([cloud.get(),wait(6000)]);
-      for(const d of q?.docs||[]){const v=d.data();if(OKNAME.test(v.name)&&(!m[v.name]||m[v.name].t<v.t))m[v.name]={t:v.t,data:un64(v.data)}}}}catch{}
-  return m}
+  const m=(await get('saves'))||{};if((await exchange(m)).length)await put('saves',m);return m}
 let saves={},scanning=false;
+/* 게임이 켜진 채로 다른 기기의 새 세이브를 받아 게임 디스크에 넣는다 */
+async function pull(){
+  if(!running||!cloud?.gh)return;while(scanning)await wait(100);scanning=true;
+  try{const got=(await exchange(saves)).filter(n=>!names.has(n));
+    for(const n of got)await ci.fsWriteFile(n,saves[n].data.slice());
+    if(got.length){await put('saves',saves);drawSaves();say('다른 기기의 세이브를 받았습니다: '+got.join(', '))}
+    else if(cloudErr)say('동기화하지 못했습니다: '+cloudErr)
+  }catch{}scanning=false}
 async function scan(){
   if(!running)return;while(scanning)await wait(100);scanning=true;
   try{const tree=await ci.fsTree();
@@ -161,8 +203,8 @@ async function scan(){
       if(old&&old.length===data.length&&old.every((v,i)=>v===data[i]))continue;
       saves[n.name]={t:Date.now(),data};
       const a=await put('saves',saves);let b=false;
-      try{if(cloud){await cloud.doc(n.name).set({name:n.name,t:saves[n.name].t,data:b64(data)});b=true}}catch{}
-      say(n.name+(b?' 저장됨 · 계정에도 보관':a?' 저장됨 · 이 기기에만 보관':' 보관 실패 · 창을 닫으면 사라집니다'));drawSaves()}
+      try{if(cloud){await limit(cloud.doc(n.name).set({name:n.name,t:saves[n.name].t,data:b64(data)}),12000);b=true}}catch{}
+      say(n.name+(b?' 저장됨 · '+cloudName+'에도 보관':a?' 저장됨 · 이 기기에만 보관'+(cloud?.gh?' (연결되면 올립니다)':''):' 보관 실패 · 창을 닫으면 사라집니다'));drawSaves()}
   }catch{}scanning=false}
 
 /* ZIP 풀기 */
@@ -349,17 +391,37 @@ function drawSaves(){
   note('저장: 명령을 묻는 화면(0-19)에서 누르세요.');
   for(const i of[1,2,3])btn(s,[i+(saves['SAVE'+i]?'번에 덮어쓰기':'번에 저장')],()=>saveTo(i)).style.fontSize='15px';
   note('불러오기: 게임 첫 메뉴(1-3)에서 누르세요.');
-  for(const i of[1,2,3]){const v=saves['SAVE'+i],b=btn(s,[v?i+'번 · '+new Date(v.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):i+'번 비어 있음'],()=>{order('2');pause(1200);order('SAVE'+i)});b.disabled=!v;b.style.fontSize='13px';if(!v)b.style.opacity=.45}
+  for(const i of[1,2,3]){const v=saves['SAVE'+i],b=btn(s,[v?i+'번 · '+new Date(v.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):i+'번 비어 있음'],async()=>{if(cloud?.gh){say('최신 세이브를 확인하는 중입니다');await pull()}order('2');pause(1200);order('SAVE'+i)});b.disabled=!v;b.style.fontSize='13px';if(!v)b.style.opacity=.45}
 }
 /* 탭 */
 $('tabs').onclick=e=>{const t=e.target.dataset?.t;if(!t)return;for(const b of $('tabs').querySelectorAll('[data-t]')){b.setAttribute('aria-pressed',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t}};
 $('snd').onclick=()=>{muted=!muted;setVol(level());$('snd').textContent=muted?'소리 끔':'소리 켬';$('snd').setAttribute('aria-label',muted?'소리 켜기':'소리 끄기')};
 /* 화면을 누르면 누른 쪽을 확대, 다시 누르면 전체 */
 $('scr').onclick=e=>{const s=$('scr'),r=s.getBoundingClientRect();s.className=s.className?'':(e.clientX-r.left)/r.width<.46?'l':(e.clientY-r.top)/r.height<.5?'r':'rb'};
-addEventListener('pointerdown',wake,true);
-document.addEventListener('visibilitychange',()=>{if(!ci)return;if(document.hidden){scan();ci.pause();ac?.suspend().catch(()=>{})}else{wake();if($('mp').hidden)ci.resume()}});
+addEventListener('pointerdown',wake,true);addEventListener('online',()=>pull());
+document.addEventListener('visibilitychange',()=>{if(!ci)return;if(document.hidden){scan();ci.pause();ac?.suspend().catch(()=>{})}else{wake();if($('mp').hidden){ci.resume();pull()}}});
 const PK={Enter:ENTER,Escape:ESC,Backspace:BACK,' ':32,ArrowRight:262,ArrowLeft:263,ArrowDown:264,ArrowUp:265};
 addEventListener('keydown',e=>{if(!running||!$('mp').hidden||e.metaKey||e.ctrlKey||e.repeat)return;const k=PK[e.key]||(/^[a-z0-9.]$/i.test(e.key)?e.key.toUpperCase().charCodeAt(0):/^Key[A-Z]$/.test(e.code)?e.code.charCodeAt(3):0);if(k){e.preventDefault();if(k>=65&&k<=90)letter(String.fromCharCode(k),/^[A-Z]$/.test(e.key));else key(k)}});
+
+/* 기기 간 동기화 연결 */
+if(window.STANDALONE){
+  $('sy').hidden=false;const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';if(owner)$('sr').value=owner+'/rtk2-saves';
+  const show=c=>{$('sb').textContent=c?'· 연결됨':'';$('sx').hidden=!c;$('sc').textContent=c?'다시 연결하기':'연결하기';if(c)$('sr').value=c.repo};
+  get('sync').then(show);
+  $('sc').onclick=async()=>{
+    const repo=$('sr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),token=$('sk').value.trim();
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('ss').textContent='저장소를 아이디/이름 모양으로 적어 주세요.';return}
+    if(!token){$('ss').textContent='토큰을 붙여 넣어 주세요.';return}
+    $('sc').disabled=true;$('ss').textContent='연결하는 중입니다.';
+    try{const g=github({repo,token}),info=await g.api('');
+      if(!info.private)throw Error('이 저장소는 공개 상태입니다. 비공개(Private) 저장소를 써 주세요.');
+      await g.test();cloud=g;cloudName='GitHub';
+      if(!await put('sync',{repo,token}))throw Error('이 브라우저에 연결 정보를 보관하지 못했습니다.');
+      $('sk').value='';show({repo});const m=await loadSaves(),k=Object.keys(m).sort();
+      $('ss').textContent=cloudErr?'연결했지만 세이브를 맞추지 못했습니다: '+cloudErr:'연결했습니다. '+(k.length?'함께 쓰는 세이브: '+k.join(', '):'아직 세이브가 없습니다.')
+    }catch(e){$('ss').textContent=e.status===401?'토큰이 맞지 않습니다. 처음부터 끝까지 복사했는지 확인해 주세요.':e.status===404?'저장소를 찾지 못했습니다. 이름과, 토큰에서 고른 저장소가 같은지 확인해 주세요.':e.status===403?'토큰에 쓰기 권한이 없습니다. Contents를 Read and write로 골라 주세요.':e.status?e.message+' 오류가 났습니다.':/[가-힣]/.test(e.message)?e.message:'GitHub에 연결하지 못했습니다. 인터넷을 확인해 주세요.'}
+    $('sc').disabled=false};
+  $('sx').onclick=async()=>{await del('sync');cloud=null;show(null);$('ss').textContent='이 기기의 연결을 끊었습니다. 세이브는 그대로 남아 있습니다.'}}
 
 /* 세이브 옮기기: 압축한 글자로 복사하고 붙여 넣는다 */
 const squeeze=async(u,C)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
@@ -401,4 +463,5 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('msg').tex
 get('zip').then(z=>{if(z&&!game){game=z;ready()}});
 }
 </script>
-<script>navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script></body></html>
+<script>if(navigator.serviceWorker){const had=!!navigator.serviceWorker.controller;let once;navigator.serviceWorker.addEventListener('controllerchange',()=>{const t=id=>document.getElementById(id);if(had&&!once&&t('play').hidden&&!t('go').disabled&&!t('sk').value&&!t('tx').value){once=1;location.reload()}});navigator.serviceWorker.register('sw.js').catch(()=>{})}
+navigator.storage?.persist?.().catch(()=>{})</script></body></html>
